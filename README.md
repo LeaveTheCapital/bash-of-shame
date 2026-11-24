@@ -71,6 +71,42 @@ Review any shell configuration or dotfile snapshot before sharing it: it may
 contain personal information. Generated shell history files are ignored for
 new additions, but older copies remain in the repository history.
 
+## Delta support
+
+The installer adds the `deltap` and `deltanp` functions from
+[`pret/delta.zsh`](pret/delta.zsh). `deltap <file>` displays a tracked file's
+changes with Delta's pager. `deltanp <file>` displays them without a pager.
+Unchanged or untracked files are shown with `bat`. These functions replace
+existing aliases or functions named `deltap` or `deltanp`.
+
+### Dependencies and Git settings
+
+The functions require zsh, Git, delta, and bat on your `PATH`. Install them
+using your package manager or the official instructions for
+[Git](https://git-scm.com/install/), [delta](https://github.com/dandavison/delta#installation),
+and [bat](https://github.com/sharkdp/bat#installation). For example, with
+Homebrew:
+
+```sh
+brew install git git-delta bat
+```
+
+Some distributions install `bat` as `batcat`. In that case, make it available
+as `bat` on your `PATH` (for example, by adding a `bat` symlink in
+`~/.local/bin`).
+
+For the matching Git display settings, copy the relevant entries from
+[`pret/gitconfig`](pret/gitconfig) into `~/.gitconfig`, or include that file
+from your Git configuration. For the default checkout created by the installer:
+
+```sh
+git config --global --add include.path "$HOME/.local/share/bash-of-shame/pret/gitconfig"
+```
+
+Run this command only once. If you use a different checkout location, replace
+the path with its absolute path. These settings make delta Git's pager globally.
+The installer does not change Git settings.
+
 ## Other shell notes
 
 For automatic ls on cd in git bash:

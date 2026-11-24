@@ -30,6 +30,7 @@ else
 fi
 
 aliases_file=$install_dir/zsh-aliases.zsh
+delta_file=$install_dir/pret/delta.zsh
 commands='update-zsh-aliases:install-zsh-aliases
 fetch-and-status:fetch-and-status.zsh'
 
@@ -66,6 +67,10 @@ fi
 
 if [ ! -r "$aliases_file" ]; then
   printf 'Error: aliases file not found: %s\n' "$aliases_file" >&2
+  exit 1
+fi
+if [ ! -r "$delta_file" ]; then
+  printf 'Error: delta functions file not found: %s\n' "$delta_file" >&2
   exit 1
 fi
 
@@ -140,7 +145,7 @@ awk '
     }
     print
   }
-' "$tmp_file" "$aliases_file" > "$filtered_aliases"
+' "$tmp_file" "$aliases_file" "$delta_file" > "$filtered_aliases"
 
 # Keep one blank line before the managed block, without accumulating more on
 # repeated runs. awk has already normalised the preceding line ending.
