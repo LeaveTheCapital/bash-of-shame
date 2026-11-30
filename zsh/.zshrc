@@ -95,37 +95,19 @@ hash -d c=/mnt/c
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-alias npm="/usr/bin/npm"
-
-alias cdso="cd /mnt/c/code"
 
 alias ddu='docker-compose down && docker-compose up -d'
 
-alias desk='cd ~ && cd Desktop'
 alias addal='code ~/.zshrc'
 alias listal="grep '^alias ' ~/.zshrc | sort"
 alias gst='git status'
 alias gco='git checkout'
-alias ga='git add .'
-alias gac='git commit -a -m'
-alias gbb="git for-each-ref --sort='-authordate' --format='%(authordate)%09%(objectname:short)%09%(refname)' refs/heads | sed -e 's-refs/heads/--'"
 
-alias gcaa='git commit -a --amend -C HEAD'
-
-alias gls='git log --pretty=format:"%C(yellow)%h%Cred%d\\ %Creset%s%Cgreen\\ [%cn]" --decorate'
-alias gll='git log --pretty=format:"%C(yellow)%h%Cred%d\\ %Creset%s%Cgreen\\ [%cn]" --decorate --numstat'
-alias gllnc='git log --pretty=format:"%h\\ %s\\ [%cn]'
 alias glld='git log --pretty=format:"%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cgreen\\ [%cn]" --decorate --date=relative'
-alias sln='start *.sln'
-
-
-# below is what was here before
 
 # --show-control-chars: help showing Korean or accented characters
 alias ls='ls -Fa --color=auto --show-control-chars'
 alias ll='ls -l'
-
-# alias cd='cd $1 && ls -l'
 
 function cd {
     builtin cd "$@" && ls
