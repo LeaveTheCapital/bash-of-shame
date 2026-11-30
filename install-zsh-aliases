@@ -108,7 +108,7 @@ awk -v start="$start_marker" -v end="$end_marker" '
 awk '
   FILENAME == ARGV[1] {
     line = $0
-    if (line ~ /^[[:space:]]*alias[[:space:]]+[A-Za-z_][A-Za-z0-9_]*=/) {
+    if (line ~ /^[[:space:]]*alias[[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=/) {
       sub(/^[[:space:]]*alias[[:space:]]+/, "", line)
       sub(/=.*/, "", line)
       existing[line] = 1
@@ -117,7 +117,7 @@ awk '
   }
   {
     line = $0
-    if (line ~ /^[[:space:]]*alias[[:space:]]+[A-Za-z_][A-Za-z0-9_]*=/) {
+    if (line ~ /^[[:space:]]*alias[[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=/) {
       sub(/^[[:space:]]*alias[[:space:]]+/, "", line)
       sub(/=.*/, "", line)
       if (existing[line]) {

@@ -1,7 +1,13 @@
 # Personal repository shortcuts.
 #
 # Keep paths relative to $HOME so these aliases work across machines.
-alias oxi='cd "$HOME/code/oxi-e16-lua-scripts"'
+alias oxi='cd "$HOME/code/oxi"'
+alias tda='cd "$HOME/code/tda"'
+alias tr6s-studio='cd "$HOME/code/tr6s-studio"'
+alias tdaw='cd "$HOME/code/TDAwebsite"'
+alias TDAwebsite='cd "$HOME/code/TDAwebsite"'
+alias bash-of-shame='cd "$HOME/code/bash-of-shame"'
+alias pimidi='cd "$HOME/pimidi"'
 
 alias ls='ls -Fa --color=auto --show-control-chars'
 alias ll='ls -l'
