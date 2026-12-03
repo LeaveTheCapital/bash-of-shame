@@ -21,7 +21,7 @@ portable aliases, and installer improvements are welcome.
 
    ```sh
    for file in install-zsh-aliases bash_profile.sh env.sh git-prompt.sh lang.sh perlbin.sh aliases.sh BBay/bash-windows/aliases.sh BBay/zsh_history_fix.sh; do sh -n "$file" || exit 1; done
-   for file in zsh-aliases.zsh zsh/.zshrc BBay/.zshrc; do zsh -n "$file" || exit 1; done
+   for file in zsh-aliases.zsh fetch-and-status.zsh zsh/.zshrc BBay/.zshrc; do zsh -n "$file" || exit 1; done
    git diff --check
    ```
 

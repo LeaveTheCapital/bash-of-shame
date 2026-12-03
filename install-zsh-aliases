@@ -30,7 +30,8 @@ else
 fi
 
 aliases_file=$install_dir/zsh-aliases.zsh
-command_path=$bin_dir/update-zsh-aliases
+commands='update-zsh-aliases:install-zsh-aliases
+fetch-and-status:fetch-and-status.zsh'
 
 start_marker='# >>> bash-of-shame aliases >>>'
 end_marker='# <<< bash-of-shame aliases <<<'
@@ -40,12 +41,16 @@ if ! command -v git >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ -e "$command_path" ] || [ -L "$command_path" ]; then
-  if [ ! -L "$command_path" ] || [ "$(readlink "$command_path")" != "$install_dir/install-zsh-aliases" ]; then
-    printf 'Error: refusing to replace existing command: %s\n' "$command_path" >&2
-    exit 1
+for entry in $commands; do
+  command_path=$bin_dir/${entry%%:*}
+  command_target=$install_dir/${entry#*:}
+  if [ -e "$command_path" ] || [ -L "$command_path" ]; then
+    if [ ! -L "$command_path" ] || [ "$(readlink "$command_path")" != "$command_target" ]; then
+      printf 'Error: refusing to replace existing command: %s\n' "$command_path" >&2
+      exit 1
+    fi
   fi
-fi
+done
 
 if [ -d "$install_dir/.git" ]; then
   printf 'Updating %s...\n' "$install_dir"
@@ -63,6 +68,14 @@ if [ ! -r "$aliases_file" ]; then
   printf 'Error: aliases file not found: %s\n' "$aliases_file" >&2
   exit 1
 fi
+
+for entry in $commands; do
+  command_target=$install_dir/${entry#*:}
+  if [ ! -f "$command_target" ] || [ ! -x "$command_target" ]; then
+    printf 'Error: command script is missing or is not executable: %s\n' "$command_target" >&2
+    exit 1
+  fi
+done
 
 mkdir -p "$(dirname "$zshrc")" "$bin_dir"
 touch "$zshrc"
@@ -140,7 +153,6 @@ fi
 printf '%s\n' "$start_marker" >> "$tmp_file"
 if [ "$bin_dir" = "$HOME/.local/bin" ]; then
   cat >> "$tmp_file" <<'EOF'
-# Make the updater available in new shells.
 case ":$PATH:" in
   *:"$HOME/.local/bin":*) ;;
   *) export PATH="$HOME/.local/bin:$PATH" ;;
@@ -166,12 +178,15 @@ fi
 rm -f "$filtered_aliases"
 trap - EXIT HUP INT TERM
 
-ln -sf "$install_dir/install-zsh-aliases" "$command_path"
+for entry in $commands; do
+  ln -sf "$install_dir/${entry#*:}" "$bin_dir/${entry%%:*}"
+done
 
 printf '\nAliases updated in %s.\n' "$zshrc"
-printf 'Future updates: %s\n' "$command_path"
+printf 'Future updates: %s\n' "$bin_dir/update-zsh-aliases"
+printf 'Fetch and status: %s\n' "$bin_dir/fetch-and-status"
 case ":$PATH:" in
   *:"$bin_dir":*) ;;
-  *) printf 'Note: add %s to PATH to run update-zsh-aliases directly.\n' "$bin_dir" ;;
+  *) printf 'Note: add %s to PATH to run the installed commands directly.\n' "$bin_dir" ;;
 esac
 printf 'Open a new shell or run: source %s\n' "$zshrc"

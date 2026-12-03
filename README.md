@@ -1,7 +1,8 @@
-# Portable zsh repository aliases
+# Portable zsh aliases and commands
 
 This repository collects shell aliases and configuration notes, with an
-installer for the portable aliases in `zsh-aliases.zsh`.
+installer for the portable aliases in `zsh-aliases.zsh` and the
+`fetch-and-status` command.
 
 The aliases in [`zsh-aliases.zsh`](zsh-aliases.zsh) use paths relative to
 `$HOME`, so the same file works across machines. To install them into an
@@ -20,14 +21,32 @@ The installer:
 - adds or replaces one clearly marked alias block in `~/.zshrc`, without
   duplicating aliases on repeated runs (aliases you already define outside the
   managed block are left alone); and
-- creates `~/.local/bin/update-zsh-aliases` for future updates and adds that
-  directory to `PATH` for new shells.
+- installs `update-zsh-aliases` and `fetch-and-status` in `~/.local/bin` and
+  adds that directory to `PATH` for new shells.
 
 Make sure `~/.local/bin` is on your `PATH`, then update from any directory with:
 
 ```sh
 update-zsh-aliases
 ```
+
+`update-zsh-aliases` refreshes the aliases and installs both commands.
+
+## Fetch and inspect repositories
+
+`fetch-and-status` needs Git and zsh. It runs `git fetch` followed by
+`git status` in each Git checkout directly under `$HOME/code`. Give it a
+directory to scan somewhere else.
+
+```sh
+fetch-and-status
+fetch-and-status "$HOME/work repos"
+```
+
+The command shows status even when a fetch fails and continues with the next
+checkout. It exits with a nonzero status if any fetch or status fails.
+
+## Add an alias
 
 To add another shortcut, edit `zsh-aliases.zsh` using this pattern. Submit a
 pull request if you are contributing from a fork:
