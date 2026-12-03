@@ -36,15 +36,18 @@ update-zsh-aliases
 
 `fetch-and-status` needs Git and zsh. It runs `git fetch` followed by
 `git status` in each Git checkout directly under `$HOME/code`. Give it a
-directory to scan somewhere else.
+directory to scan somewhere else. Add `--pull` to pull each checkout after a
+successful fetch and before showing its status.
 
 ```sh
 fetch-and-status
 fetch-and-status "$HOME/work repos"
+fetch-and-status --pull "$HOME/work repos"
 ```
 
-The command shows status even when a fetch fails and continues with the next
-checkout. It exits with a nonzero status if any fetch or status fails.
+The command shows status even when a fetch or pull fails and continues with the
+next checkout. It skips pulling a checkout if its fetch fails. It exits with a
+nonzero status if any fetch, pull, or status fails.
 
 ## Add an alias
 
