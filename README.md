@@ -64,7 +64,8 @@ your zsh configuration somewhere other than `$HOME`, the installer respects
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+Contributions are welcome through forks and pull requests. You do not need
+write access to this repository. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
 workflow and checks. This project is licensed under the [MIT License](LICENSE).
 Review any shell configuration or dotfile snapshot before sharing it: it may
 contain personal information. Generated shell history files are ignored for
