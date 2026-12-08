@@ -81,6 +81,63 @@ existing aliases or functions named `deltap` or `deltanp`.
 
 ### Dependencies and Git settings
 
+#### Set up Debian, Ubuntu, or WSL
+
+Run these commands inside Linux, not PowerShell. Start with a clone:
+
+```sh
+git clone https://github.com/LeaveTheCapital/bash-of-shame.git
+cd bash-of-shame
+```
+
+If you already have a clone, change into its directory. Then run:
+
+```sh
+sh ./setup-delta-linux
+```
+
+The script checks for Git, zsh, delta, bat, and less. If any are missing, it
+uses `sudo apt-get` to install their Debian or Ubuntu packages. It does not
+require you to run the whole script with sudo. Older repositories may not
+provide `git-delta`. If that happens, install delta using the
+[upstream instructions](https://github.com/dandavison/delta#installation) and
+rerun the script.
+
+The script makes `batcat` available as `bat` in `~/.local/bin` when needed.
+It refuses to overwrite an existing file or link there. If
+`BASH_OF_SHAME_BIN_DIR` is set, the script uses that directory instead. Add a
+custom directory to your shell's `PATH` yourself.
+
+The script copies the bundled `SetiMonokai` theme into bat's configuration
+directory and rebuilds bat's cache. Delta reads the same cache. Existing
+unrelated themes are preserved, and a different theme with the same name is
+not overwritten. You do not need to copy a cache from another machine. If
+delta cannot read the rebuilt cache, install compatible bat and delta packages
+and rerun setup.
+
+The script runs `install-zsh-aliases` from the current checkout. The installer
+pulls that checkout, updates the managed block in `${ZDOTDIR:-$HOME}/.zshrc`,
+and installs the updater and `fetch-and-status` links. Existing aliases outside
+the managed block are retained. The script does not change your current shell,
+replace dotfiles, change your login shell, or change Git settings by default.
+Open zsh to use the shortcuts, or run `source "${ZDOTDIR:-$HOME}/.zshrc"` in
+an existing zsh session.
+
+To also include the checkout's `pret/gitconfig` in your global Git settings,
+run this instead:
+
+```sh
+sh ./setup-delta-linux --git-config
+```
+
+Repeating the command does not duplicate that include. The included settings
+select delta as Git's pager, but later Git settings can override them. The
+script warns if an existing global setting still selects another pager. It
+does not overwrite that setting. Keep the checkout in place so Git can read
+the included file.
+
+#### Other platforms
+
 The functions require zsh, Git, delta, and bat on your `PATH`. Install them
 using your package manager or the official instructions for
 [Git](https://git-scm.com/install/), [delta](https://github.com/dandavison/delta#installation),
@@ -106,6 +163,10 @@ git config --global --add include.path "$HOME/.local/share/bash-of-shame/pret/gi
 Run this command only once. If you use a different checkout location, replace
 the path with its absolute path. These settings make delta Git's pager globally.
 The installer does not change Git settings.
+
+Once Git, zsh, delta, bat, and less are available, run
+`sh ./setup-delta-linux` from the checkout to install the bundled theme and
+shortcuts. With all dependencies on `PATH`, this does not use apt or sudo.
 
 ## Other shell notes
 

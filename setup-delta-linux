@@ -1,0 +1,132 @@
+#!/bin/sh
+
+set -eu
+
+git_config=false
+for arg in "$@"; do
+  case $arg in
+    --git-config) git_config=true ;;
+    --help)
+      printf '%s\n' 'Usage: sh ./setup-delta-linux [--git-config]'
+      printf '%s\n' 'Install missing dependencies and shortcuts. --git-config also includes pret/gitconfig globally.'
+      exit 0 ;;
+    *) printf 'Unknown argument: %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+
+repo_dir=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+bin_dir=${BASH_OF_SHAME_BIN_DIR:-"$HOME/.local/bin"}
+PATH=$bin_dir:$PATH
+export PATH
+
+dependencies='git:git zsh:zsh delta:git-delta bat:bat less:less'
+set --
+for entry in $dependencies; do
+  command_name=${entry%%:*}
+  package=${entry#*:}
+  if command -v "$command_name" >/dev/null 2>&1; then
+    continue
+  fi
+  if [ "$command_name" = bat ] && command -v batcat >/dev/null 2>&1; then
+    continue
+  fi
+  set -- "$@" "$package"
+done
+
+if [ "$#" -gt 0 ]; then
+  if ! command -v apt-get >/dev/null 2>&1 || ! command -v apt-cache >/dev/null 2>&1; then
+    printf '%s\n' 'Error: missing dependencies; automatic installation requires apt on Debian or Ubuntu.' >&2
+    exit 1
+  fi
+  sudo apt-get update
+  case " $* " in
+    *' git-delta '*)
+      if ! apt-cache show git-delta >/dev/null 2>&1; then
+        printf '%s\n' 'Error: git-delta is unavailable in your apt repositories. Install delta from https://github.com/dandavison/delta#installation and rerun this script.' >&2
+        exit 1
+      fi ;;
+  esac
+  sudo apt-get install -y "$@"
+fi
+
+if ! command -v bat >/dev/null 2>&1 && command -v batcat >/dev/null 2>&1; then
+  bat_link=$bin_dir/bat
+  if [ -e "$bat_link" ] || [ -L "$bat_link" ]; then
+    printf 'Error: refusing to replace existing command: %s\n' "$bat_link" >&2
+    exit 1
+  fi
+  mkdir -p "$bin_dir"
+  ln -s "$(command -v batcat)" "$bat_link"
+fi
+
+for entry in $dependencies; do
+  command_name=${entry%%:*}
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    printf 'Error: %s is still missing from PATH after installation.\n' "$command_name" >&2
+    exit 1
+  fi
+done
+
+BASH_OF_SHAME_INSTALL_DIR=$repo_dir "$repo_dir/install-zsh-aliases"
+
+theme_source=$repo_dir/pret/themes/SetiMonokai.tmTheme
+bat_config_dir=$(bat --config-dir)
+if [ -z "$bat_config_dir" ]; then
+  printf '%s\n' 'Error: bat did not report a configuration directory.' >&2
+  exit 1
+fi
+theme_dir=$bat_config_dir/themes
+theme_dest=$theme_dir/SetiMonokai.tmTheme
+mkdir -p "$theme_dir"
+if [ -L "$theme_dest" ]; then
+  if [ "$(readlink "$theme_dest")" != "$theme_source" ] || ! cmp -s "$theme_source" "$theme_dest"; then
+    printf 'Error: refusing to replace existing theme link: %s\n' "$theme_dest" >&2
+    exit 1
+  fi
+elif [ -e "$theme_dest" ]; then
+  if ! cmp -s "$theme_source" "$theme_dest"; then
+    printf 'Error: refusing to replace existing theme: %s\n' "$theme_dest" >&2
+    exit 1
+  fi
+else
+  theme_tmp=$(mktemp "$theme_dir/.SetiMonokai.XXXXXX")
+  trap 'rm -f "$theme_tmp"' EXIT HUP INT TERM
+  cp "$theme_source" "$theme_tmp"
+  if ! ln "$theme_tmp" "$theme_dest"; then
+    printf 'Error: could not install theme without replacing %s.\n' "$theme_dest" >&2
+    exit 1
+  fi
+  rm -f "$theme_tmp"
+  trap - EXIT HUP INT TERM
+fi
+
+if ! bat cache --build; then
+  printf '%s\n' 'Error: bat could not build its cache. Fix the cache error and rerun setup.' >&2
+  exit 1
+fi
+if ! bat_themes=$(bat --list-themes --color=never) ||
+   ! printf '%s\n' "$bat_themes" | grep -F -x -q SetiMonokai ||
+   ! delta_themes=$(delta --list-syntax-themes) ||
+   ! printf '%s\n' "$delta_themes" | grep -E -q '(^|[[:space:]])SetiMonokai$'; then
+  printf '%s\n' 'Error: bat or delta cannot read SetiMonokai from the cache. Install compatible bat and delta packages, then rerun setup.' >&2
+  exit 1
+fi
+
+if [ "$git_config" = true ]; then
+  include_path=$repo_dir/pret/gitconfig
+  if includes=$(git config --global --no-includes --get-all include.path); then
+    :
+  else
+    status=$?
+    if [ "$status" -ne 1 ]; then
+      exit "$status"
+    fi
+    includes=
+  fi
+  if ! printf '%s\n' "$includes" | grep -F -x -q -e "$include_path"; then
+    git config --global --add include.path "$include_path"
+  fi
+  if [ "$(git config --global --includes --get core.pager)" != delta ]; then
+    printf '%s\n' 'Note: an existing Git setting overrides the included Delta pager. To select Delta, run: git config --global core.pager delta' >&2
+  fi
+fi
