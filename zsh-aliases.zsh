@@ -16,7 +16,7 @@ function cd {
     builtin cd "$@" && ls
 }
 alias addal='code ~/.zshrc'
-alias listal="grep '^alias ' ~/.zshrc | sort"
+alias listal="grep -E '^(alias |[[:alpha:]][[:alnum:]_]*\\(\\))' \"\${ZDOTDIR:-\$HOME}/.zshrc\" | sort"
 alias gst='git status'
 alias gco='git checkout'
 
