@@ -8,6 +8,7 @@ alias tdaw='cd "$HOME/code/TDAwebsite"'
 alias TDAwebsite='cd "$HOME/code/TDAwebsite"'
 alias bash-of-shame='cd "$HOME/code/bash-of-shame"'
 alias pimidi='cd "$HOME/code/pimidi"'
+alias zona='cd "$HOME/code/zona"'
 
 alias ls='ls -Fa --color=auto --show-control-chars'
 alias ll='ls -l'
