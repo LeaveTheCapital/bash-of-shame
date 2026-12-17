@@ -138,7 +138,7 @@ awk '
     if (line ~ /^[[:space:]]*alias[[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=/) {
       sub(/^[[:space:]]*alias[[:space:]]+/, "", line)
       sub(/=.*/, "", line)
-      if (existing[line]) {
+      if (existing[line] && line != "listal") {
         next
       }
       existing[line] = 1

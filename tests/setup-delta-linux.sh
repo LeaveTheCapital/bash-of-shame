@@ -4,6 +4,7 @@ set -eu
 
 root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 original_path=$PATH
+real_zsh=$(PATH=$original_path command -v zsh 2>/dev/null || :)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 unset BAT_CACHE_PATH BAT_CONFIG_PATH GIT_CONFIG_GLOBAL GIT_DIR GIT_WORK_TREE
@@ -22,18 +23,20 @@ git --git-dir="$tmp/origin.git" update-ref refs/heads/setup-test "$(git -C "$roo
 git --git-dir="$tmp/origin.git" symbolic-ref HEAD refs/heads/setup-test
 git clone -q "$tmp/origin.git" "$checkout"
 cp "$root/setup-delta-linux" "$checkout/setup-delta-linux"
+cp "$root/install-zsh-aliases" "$checkout/install-zsh-aliases"
+cp "$root/zsh-aliases.zsh" "$checkout/zsh-aliases.zsh"
 cp "$root/pret/delta.zsh" "$checkout/pret/delta.zsh"
 cp "$root/pret/gitconfig" "$checkout/pret/gitconfig"
 mkdir -p "$checkout/pret/themes"
 cp "$root/pret/themes/SetiMonokai.tmTheme" "$checkout/pret/themes/SetiMonokai.tmTheme"
-printf '%s\n' "alias personal='echo kept'" > "$ZDOTDIR/.zshrc"
+printf '%s\n' "alias personal='echo kept'" "alias listal='echo old'" > "$ZDOTDIR/.zshrc"
 git config --global user.name 'Test User'
 git config --global --add include.path "$tmp/other.gitconfig"
 git config --global --add include.path "$tmp/clone s.repo/pret/gitconfig"
 
 mock_bin=$tmp/mock-bin
 mkdir "$mock_bin"
-for command_name in git sh dirname mkdir ln readlink awk tail stat chmod mv rm cat grep mktemp touch cp cmp; do
+for command_name in git sh dirname mkdir ln readlink awk tail stat chmod mv rm cat grep sort mktemp touch cp cmp; do
   ln -s "$(command -v "$command_name")" "$mock_bin/$command_name"
 done
 stub=$tmp/stub
@@ -71,6 +74,9 @@ cmp "$root/pret/themes/SetiMonokai.tmTheme" "$BAT_CONFIG_DIR/themes/SetiMonokai.
 cmp "$root/pret/themes/SetiMonokai.tmTheme" "$BAT_CONFIG_DIR/themes/other.tmTheme" || fail 'unrelated theme changed'
 [ "$(git config --global --get-all include.path)" = "$(printf '%s\n%s' "$tmp/other.gitconfig" "$tmp/clone s.repo/pret/gitconfig")" ] || fail 'default changed Git includes'
 grep -F -x -q "alias personal='echo kept'" "$ZDOTDIR/.zshrc" || fail 'personal alias removed'
+if [ -n "$real_zsh" ]; then
+  "$real_zsh" -c 'source "$ZDOTDIR/.zshrc"; eval listal' | grep -F -q 'deltap()' || fail 'existing listal hid delta shortcuts'
+fi
 grep -F -q 'deltap()' "$ZDOTDIR/.zshrc" || fail 'delta shortcuts missing'
 [ "$(readlink "$BASH_OF_SHAME_BIN_DIR/update-zsh-aliases")" = "$checkout/install-zsh-aliases" ] || fail 'updater link'
 [ "$(readlink "$BASH_OF_SHAME_BIN_DIR/fetch-and-status")" = "$checkout/fetch-and-status.zsh" ] || fail 'fetch link'

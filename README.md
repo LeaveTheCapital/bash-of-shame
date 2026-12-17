@@ -20,7 +20,7 @@ The installer:
   into `~/.local/share/bash-of-shame` when run through the `curl` command;
 - adds or replaces one clearly marked alias block in `~/.zshrc`, without
   duplicating aliases on repeated runs (aliases you already define outside the
-  managed block are left alone); and
+  managed block are left alone, except `listal`, which is updated); and
 - installs `update-zsh-aliases` and `fetch-and-status` in `~/.local/bin` and
   adds that directory to `PATH` for new shells.
 
